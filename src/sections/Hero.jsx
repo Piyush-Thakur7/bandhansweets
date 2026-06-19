@@ -12,15 +12,21 @@ export default function Hero() {
       id="home" 
       className="relative min-h-screen flex items-center justify-center overflow-hidden bg-espresso pt-20"
     >
-      {/* Background Image with Parallax & Gradient Overlay */}
+      {/* Premium Festive Radial Gradient Background (No external image to fail) */}
       <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
+        className="absolute inset-0 transition-all duration-700"
         style={{ 
-          backgroundImage: `url('https://images.unsplash.com/photo-1601050690597-df056fb4ce78?q=80&w=1920&auto=format&fit=crop')`,
+          background: 'radial-gradient(circle at center, #7A2A48 0%, #3D1022 60%, #1A050D 100%)',
         }}
       />
-      {/* Plum-Gold Gradient Overlay */}
-      <div className="absolute inset-0 bg-plum-gold-overlay opacity-90 mix-blend-multiply" />
+      
+      {/* Decorative Repeating Gold Star/Rakhi Pattern Overlay */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23C8943B' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E")`,
+          backgroundSize: '60px 60px'
+        }}
+      />
       <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-black/40" />
 
       {/* Subtle Floating Sparkle Particles */}

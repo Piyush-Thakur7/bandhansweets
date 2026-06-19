@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ShoppingCart, Phone } from 'lucide-react';
+import { Menu, X, Phone } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 
-export default function Navbar({ cartCount, onCartClick }) {
+export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -69,22 +69,8 @@ export default function Navbar({ cartCount, onCartClick }) {
             ))}
           </div>
 
-          {/* Action Buttons (Cart + Call + Mobile Menu) */}
+          {/* Action Buttons (Call + Mobile Menu) */}
           <div className="flex items-center space-x-4">
-            {/* Cart Button */}
-            <button
-              onClick={onCartClick}
-              className="relative p-2 text-ivory hover:text-gold transition-colors duration-300 focus:outline-none"
-              aria-label="Shopping Cart"
-            >
-              <ShoppingCart className="h-6 w-6" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-coral text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center animate-bounce shadow-md">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-
             {/* Call Now Button */}
             <a
               href="tel:8439254979"

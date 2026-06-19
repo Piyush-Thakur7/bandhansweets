@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Award, Flame, Utensils, Gift } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 
 export default function About() {
+  const [imageError, setImageError] = useState(false);
+
   const highlights = [
     {
       icon: Award,
@@ -44,14 +46,33 @@ export default function About() {
             transition={{ duration: 0.8 }}
             className="relative"
           >
-            {/* Main Image */}
+            {/* Main Image with fallback check */}
             <div className="relative z-10 rounded-2xl overflow-hidden shadow-2xl border-2 border-gold/30">
-              <img 
-                src="https://images.unsplash.com/photo-1587314168485-3236d6710814?q=80&w=800&auto=format&fit=crop" 
-                alt="Bandhan Sweets Counter" 
-                className="w-full h-[450px] object-cover hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-transparent" />
+              {imageError ? (
+                <div className="w-full h-[450px] bg-plum flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
+                  {/* Gold star background pattern */}
+                  <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
+                    style={{
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23C8943B' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E")`,
+                      backgroundSize: '40px 40px'
+                    }}
+                  />
+                  <div className="relative z-10 border border-gold/30 p-8 rounded-xl max-w-sm bg-plum-dark/45 backdrop-blur-sm shadow-inner">
+                    <img src={logoImg} alt="Logo" className="h-20 w-20 bg-white rounded-full p-0.5 border border-gold mx-auto mb-4" />
+                    <h3 className="font-heading text-2xl font-bold text-gold mb-2">Bandhan Sweets</h3>
+                    <p className="font-accent text-lg text-gold-light italic">"Tradition Served Fresh in Sikandrabad"</p>
+                    <div className="w-12 h-[1px] bg-gold/50 mx-auto mt-4" />
+                  </div>
+                </div>
+              ) : (
+                <img 
+                  src="https://images.unsplash.com/photo-1587314168485-3236d6710814?q=80&w=800&auto=format&fit=crop" 
+                  alt="Bandhan Sweets Counter" 
+                  className="w-full h-[450px] object-cover hover:scale-105 transition-transform duration-700"
+                  onError={() => setImageError(true)}
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-transparent pointer-events-none" />
             </div>
 
             {/* Embedded Logo badge */}

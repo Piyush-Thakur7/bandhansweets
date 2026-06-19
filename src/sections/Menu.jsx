@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ShoppingCart, Check, Info } from 'lucide-react';
+import { Search, Info, Phone, MessageCircle, Sparkles, Utensils } from 'lucide-react';
 
 const MENU_ITEMS = [
   // ================= SWEETS =================
@@ -10,7 +10,6 @@ const MENU_ITEMS = [
     subcat: 'Dry Fruit',
     name: 'Premium Kaju Katli',
     desc: 'Classic diamond-shaped cashew sweet, decorated with fine edible silver foil.',
-    basePrice: 250, // for 250g
     sizes: [
       { label: '250g', price: 250 },
       { label: '500g', price: 480 },
@@ -25,7 +24,6 @@ const MENU_ITEMS = [
     subcat: 'Ghee Sweets',
     name: 'Special Ghee Ladoo',
     desc: 'Golden-beaded Motichoor Ladoo rich in pure desi ghee, almonds, and pistachios.',
-    basePrice: 150,
     sizes: [
       { label: '250g', price: 150 },
       { label: '500g', price: 280 },
@@ -40,7 +38,6 @@ const MENU_ITEMS = [
     subcat: 'Milk Sweets',
     name: 'Spongy Rasgulla',
     desc: 'Soft, spongy chenna balls cooked in sugar syrup. Served chilled and refreshing.',
-    basePrice: 120,
     sizes: [
       { label: '250g', price: 120 },
       { label: '500g', price: 220 },
@@ -55,7 +52,6 @@ const MENU_ITEMS = [
     subcat: 'Milk Sweets',
     name: 'Kesaria Royal Rabri',
     desc: 'Slow-cooked condensed milk layers, flavored with saffron, cardamom, and nuts.',
-    basePrice: 180,
     sizes: [
       { label: '250g', price: 180 },
       { label: '500g', price: 340 },
@@ -70,7 +66,6 @@ const MENU_ITEMS = [
     subcat: 'Ghee Sweets',
     name: 'Kesar Peda',
     desc: 'Rich milk solid fudge infused with saffron strands and pressed with dry fruits.',
-    basePrice: 160,
     sizes: [
       { label: '250g', price: 160 },
       { label: '500g', price: 300 },
@@ -85,7 +80,6 @@ const MENU_ITEMS = [
     subcat: 'Dry Fruit',
     name: 'Pista Roll',
     desc: 'Cylinder-shaped sweet with a cashew outer shell and premium pistachio filling.',
-    basePrice: 280,
     sizes: [
       { label: '250g', price: 280 },
       { label: '500g', price: 540 },
@@ -102,7 +96,6 @@ const MENU_ITEMS = [
     subcat: 'Snacks & Chaat',
     name: 'Delhi Style Aalu Tikki',
     desc: 'Crispy potato patties topped with sweet yogurt, mint chutney, tamarind chutney, and spice mix.',
-    basePrice: 90,
     sizes: [
       { label: '1 Plate', price: 90 }
     ],
@@ -115,7 +108,6 @@ const MENU_ITEMS = [
     subcat: 'Main Course',
     name: 'Shahi Paneer Masala',
     desc: 'Fresh paneer cubes simmered in a rich tomato, cashew, and cream gravy with aromatic spices.',
-    basePrice: 240,
     sizes: [
       { label: 'Half', price: 140 },
       { label: 'Full', price: 240 },
@@ -129,7 +121,6 @@ const MENU_ITEMS = [
     subcat: 'Thalis',
     name: 'Bandhan Special Thali',
     desc: 'Ultimate meal with Paneer Sabji, Dal Makhani, Mix Veg, Raita, Jeera Rice, 2 Butter Naan, and Sweet.',
-    basePrice: 280,
     sizes: [
       { label: 'Standard', price: 280 }
     ],
@@ -142,7 +133,6 @@ const MENU_ITEMS = [
     subcat: 'Beverages',
     name: 'Kulhad Wali Lassi',
     desc: 'Thick, creamy yogurt drink served in a traditional earthen pot (kulhad) topped with rabri.',
-    basePrice: 80,
     sizes: [
       { label: '1 Kulhad', price: 80 }
     ],
@@ -155,7 +145,6 @@ const MENU_ITEMS = [
     subcat: 'Snacks & Chaat',
     name: 'Special Pav Bhaji',
     desc: 'Spiced vegetable mash loaded with butter, served hot with toasted soft buttered buns (pav).',
-    basePrice: 120,
     sizes: [
       { label: '1 Plate', price: 120 }
     ],
@@ -168,7 +157,6 @@ const MENU_ITEMS = [
     subcat: 'Main Course',
     name: 'Dal Makhani Tadka',
     desc: 'Black lentils slow cooked overnight on charcoal, finished with butter, fresh cream, and fenugreek.',
-    basePrice: 190,
     sizes: [
       { label: 'Half', price: 110 },
       { label: 'Full', price: 190 },
@@ -178,12 +166,11 @@ const MENU_ITEMS = [
   }
 ];
 
-export default function Menu({ onAddToCart }) {
+export default function Menu() {
   const [activeTab, setActiveTab] = useState('sweets');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubcat, setSelectedSubcat] = useState('All');
-  const [selectedSizes, setSelectedSizes] = useState({}); // state holding size index for each card id
-  const [addedItemIds, setAddedItemIds] = useState(new Set()); // list of briefly marked successfully added cards
+  const [failedImages, setFailedImages] = useState(new Set());
 
   // Get unique subcategories based on current tab
   const filteredByType = MENU_ITEMS.filter(item => item.type === activeTab);
@@ -203,40 +190,12 @@ export default function Menu({ onAddToCart }) {
     setSearchQuery('');
   };
 
-  const handleSizeChange = (itemId, sizeIndex) => {
-    setSelectedSizes(prev => ({
-      ...prev,
-      [itemId]: sizeIndex
-    }));
-  };
-
-  const triggerAddToCart = (item) => {
-    const sizeIndex = selectedSizes[item.id] || 0;
-    const selectedSizeOption = item.sizes[sizeIndex];
-    
-    onAddToCart({
-      id: `${item.id}-${selectedSizeOption.label}`,
-      name: item.name,
-      price: selectedSizeOption.price,
-      size: selectedSizeOption.label,
-      image: item.image,
-      quantity: 1
-    });
-
-    // Mark as added briefly
-    setAddedItemIds(prev => {
+  const handleImageError = (itemId) => {
+    setFailedImages(prev => {
       const next = new Set(prev);
-      next.add(item.id);
+      next.add(itemId);
       return next;
     });
-
-    setTimeout(() => {
-      setAddedItemIds(prev => {
-        const next = new Set(prev);
-        next.delete(item.id);
-        return next;
-      });
-    }, 1500);
   };
 
   return (
@@ -252,7 +211,7 @@ export default function Menu({ onAddToCart }) {
             Explore Our Menu
           </h2>
           <p className="font-body text-xs sm:text-sm text-espresso/70">
-            Freshly prepared heritage delicacies, snacks, and rich thalis made with premium ingredients to fill your celebrations with delicious memories.
+            Freshly prepared heritage delicacies, snacks, and rich thalis made with premium ingredients. Select your choices and visit us or call to place inquiries.
           </p>
         </div>
 
@@ -321,9 +280,7 @@ export default function Menu({ onAddToCart }) {
         >
           <AnimatePresence mode="popLayout">
             {finalFilteredItems.map((item) => {
-              const selectedIndex = selectedSizes[item.id] || 0;
-              const currentPrice = item.sizes[selectedIndex].price;
-              const isAdded = addedItemIds.has(item.id);
+              const hasImageFailed = failedImages.has(item.id);
 
               return (
                 <motion.div
@@ -335,18 +292,37 @@ export default function Menu({ onAddToCart }) {
                   transition={{ duration: 0.4 }}
                   className="bg-white rounded-2xl overflow-hidden border border-gold/15 shadow-sm hover-gold-glow flex flex-col h-full group"
                 >
-                  {/* Image container */}
-                  <div className="relative overflow-hidden h-52">
-                    <img 
-                      src={item.image} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  {/* Image container with fallback */}
+                  <div className="relative overflow-hidden h-52 bg-plum/5 flex items-center justify-center">
+                    {hasImageFailed ? (
+                      <div className="w-full h-full bg-gradient-to-br from-plum to-plum-dark flex flex-col items-center justify-center text-center p-6 relative">
+                        <div className="absolute inset-0 opacity-[0.03]"
+                          style={{
+                            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23C8943B' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E")`,
+                            backgroundSize: '20px 20px'
+                          }}
+                        />
+                        {item.type === 'sweets' ? (
+                          <Sparkles className="h-10 w-10 text-gold mb-2 animate-pulse" />
+                        ) : (
+                          <Utensils className="h-10 w-10 text-gold mb-2" />
+                        )}
+                        <span className="text-gold-light font-heading text-lg font-bold">{item.name}</span>
+                        <span className="text-white/40 text-[9px] font-body tracking-wider uppercase mt-0.5">{item.subcat}</span>
+                      </div>
+                    ) : (
+                      <img 
+                        src={item.image} 
+                        alt={item.name} 
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        onError={() => handleImageError(item.id)}
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                     
                     {/* Floating Badges */}
                     {item.tag && (
-                      <span className="absolute top-4 left-4 bg-plum text-gold text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-gold/30 shadow-md">
+                      <span className="absolute top-4 left-4 bg-plum/90 text-gold text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-gold/30 shadow-md">
                         {item.tag}
                       </span>
                     )}
@@ -364,59 +340,39 @@ export default function Menu({ onAddToCart }) {
                       {item.desc}
                     </p>
 
-                    {/* Weight/Quantity/Size Selectors */}
-                    {item.sizes.length > 1 && (
-                      <div className="mb-4">
-                        <span className="text-[10px] font-body font-bold text-espresso/40 block mb-1.5 uppercase">
-                          Select Portion/Weight:
-                        </span>
-                        <div className="flex gap-2">
-                          {item.sizes.map((sz, idx) => (
-                            <button
-                              key={sz.label}
-                              onClick={() => handleSizeChange(item.id, idx)}
-                              className={`flex-1 text-center py-1.5 rounded-lg font-body text-xs font-semibold border transition-all duration-300 ${
-                                selectedIndex === idx
-                                  ? 'bg-plum text-white border-plum shadow-sm'
-                                  : 'bg-ivory text-espresso/75 border-gold/15 hover:border-gold/40'
-                              }`}
-                            >
-                              {sz.label}
-                            </button>
-                          ))}
-                        </div>
+                    {/* Price List Block (Informative format) */}
+                    <div className="mb-6">
+                      <span className="text-[10px] font-body font-bold text-espresso/40 block mb-2 uppercase tracking-wide">
+                        Portion / Price List:
+                      </span>
+                      <div className="border border-gold/15 rounded-xl divide-y divide-gold/10 overflow-hidden bg-ivory/10">
+                        {item.sizes.map((sz) => (
+                          <div key={sz.label} className="flex justify-between py-2 px-3 font-body text-xs">
+                            <span className="text-espresso/70 font-medium">{sz.label}</span>
+                            <span className="text-plum font-bold">₹{sz.price}</span>
+                          </div>
+                        ))}
                       </div>
-                    )}
+                    </div>
 
-                    {/* Footer Row: Price + Add Button */}
-                    <div className="mt-auto pt-4 border-t border-gold/10 flex items-center justify-between">
-                      <div>
-                        <span className="text-[10px] font-body text-espresso/40 block uppercase">Price</span>
-                        <span className="font-heading text-2xl font-bold text-plum">
-                          ₹{currentPrice}
-                        </span>
-                      </div>
-                      
-                      <button
-                        onClick={() => triggerAddToCart(item)}
-                        className={`flex items-center space-x-2 px-5 py-2.5 rounded-full font-body text-xs font-bold transition-all duration-300 shadow-sm ${
-                          isAdded
-                            ? 'bg-green-600 text-white hover:bg-green-700'
-                            : 'bg-coral hover:bg-coral-dark text-white hover:scale-105 active:scale-95'
-                        }`}
+                    {/* Card Actions (Inquire Buttons) */}
+                    <div className="mt-auto pt-4 border-t border-gold/10 flex items-center gap-2">
+                      <a
+                        href={`https://wa.me/918439254979?text=Hello%20Bandhan%20Sweets!%20I%20am%20inquiring%20about%20your%20sweet%20menu%20item%3A%20${encodeURIComponent(item.name)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 flex items-center justify-center space-x-1.5 bg-green-600 hover:bg-green-700 text-white py-2.5 px-3 rounded-full font-body text-[11px] font-bold transition-all duration-300 shadow-sm hover:scale-102"
                       >
-                        {isAdded ? (
-                          <>
-                            <Check className="h-4 w-4" />
-                            <span>Added!</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingCart className="h-4 w-4" />
-                            <span>Add to Cart</span>
-                          </>
-                        )}
-                      </button>
+                        <MessageCircle className="h-3.5 w-3.5 fill-white text-green-600" />
+                        <span>Inquire WhatsApp</span>
+                      </a>
+                      <a
+                        href="tel:8439254979"
+                        className="flex items-center justify-center bg-plum hover:bg-plum-dark text-gold p-2.5 rounded-full border border-gold/25 transition-all duration-300 hover:scale-105"
+                        title="Call Bandhan Sweets"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                      </a>
                     </div>
 
                   </div>
